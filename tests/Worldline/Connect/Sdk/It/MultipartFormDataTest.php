@@ -1,6 +1,7 @@
 <?php
 namespace Worldline\Connect\Sdk\It;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\Communication\MultipartDataObject;
 use Worldline\Connect\Sdk\Communication\MultipartFormDataObject;
 use Worldline\Connect\Sdk\Communication\ResponseBuilder;
@@ -10,13 +11,10 @@ use Worldline\Connect\Sdk\Domain\DataObject;
 use Worldline\Connect\Sdk\Domain\UploadableFile;
 use Worldline\Connect\Sdk\TestCase;
 
-/**
- * @group multipart/form-data
- *
- */
+#[Group('multipart/form-data')]
 class MultipartFormDataTest extends TestCase
 {
-    public function testMultipartFormDataUploadPostWithMultipartFormDataObjectWithResponse()
+    public function testMultipartFormDataUploadPostWithMultipartFormDataObjectWithResponse(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -36,7 +34,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPostWithMultipartDataObjectWithResponse()
+    public function testMultipartFormDataUploadPostWithMultipartDataObjectWithResponse(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -56,7 +54,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPostWithMultipartFormDataObjectWithCallable()
+    public function testMultipartFormDataUploadPostWithMultipartFormDataObjectWithCallable(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -83,7 +81,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPostWithMultipartDataObjectWithCallable()
+    public function testMultipartFormDataUploadPostWithMultipartDataObjectWithCallable(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -110,7 +108,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPutWithMultipartFormDataObjectWithResponse()
+    public function testMultipartFormDataUploadPutWithMultipartFormDataObjectWithResponse(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -130,7 +128,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPutWithMultipartDataObjectWithResponse()
+    public function testMultipartFormDataUploadPutWithMultipartDataObjectWithResponse(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -150,7 +148,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPutWithMultipartFormDataObjectWithCallable()
+    public function testMultipartFormDataUploadPutWithMultipartFormDataObjectWithCallable(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());
@@ -177,7 +175,7 @@ class MultipartFormDataTest extends TestCase
         $this->assertEquals('file-content', $response->files->file);
     }
 
-    public function testMultipartFormDataUploadPutWithMultipartDataObjectWithCallable()
+    public function testMultipartFormDataUploadPutWithMultipartDataObjectWithCallable(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setApiEndpoint($this->getHttpBinUrl());

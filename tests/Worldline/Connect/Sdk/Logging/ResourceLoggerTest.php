@@ -1,16 +1,15 @@
 <?php
 namespace Worldline\Connect\Sdk\Logging;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Worldline\Connect\Sdk\V1\Domain\ErrorResponse;
 use Worldline\Connect\Sdk\V1\ResponseException;
 
-/**
- * @group logging
- */
+#[Group('logging')]
 class ResourceLoggerTest extends TestCase
 {
-    public function testLog()
+    public function testLog(): void
     {
         $temp = tmpfile();
         $logger = new ResourceLogger($temp);
@@ -22,7 +21,7 @@ class ResourceLoggerTest extends TestCase
         $this->assertEquals($message . PHP_EOL, $content);
     }
 
-    public function testLogException()
+    public function testLogException(): void
     {
         $temp = tmpfile();
         $logger = new ResourceLogger($temp);

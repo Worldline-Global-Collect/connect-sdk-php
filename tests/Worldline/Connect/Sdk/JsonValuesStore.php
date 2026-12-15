@@ -30,10 +30,11 @@ class JsonValuesStore
     /**
      * @param string $key
      * @param bool $isRequired
+     *
      * @return mixed
      * @throws Exception
      */
-    public function getValue(string $key, bool $isRequired = true)
+    public function getValue(string $key, bool $isRequired = true): mixed
     {
         $valuesObject = $this->getValuesObject();
         $value = null;

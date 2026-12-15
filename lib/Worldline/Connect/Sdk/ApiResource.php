@@ -64,7 +64,7 @@ class ApiResource
         // We assume that API URLs follow the recommendations in
         // RFC 1738, and therefore do not use unencoded { and }.
         foreach ($this->context as $name => $value) {
-            $template = str_replace('{' . $name . '}', $value, $template);
+            $template = str_replace('{' . $name . '}', strval($value), $template);
         }
         return $template;
     }

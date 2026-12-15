@@ -48,7 +48,7 @@ class BodyObfuscator
     private function isJsonContentType(string $contentType): bool
     {
         return $contentType === static::MIME_APPLICATION_JSON
-            || substr($contentType, 0, strlen(static::MIME_APPLICATION_JSON)) === static::MIME_APPLICATION_JSON;
+            || str_starts_with($contentType, static::MIME_APPLICATION_JSON);
     }
 
     /**
@@ -56,7 +56,7 @@ class BodyObfuscator
      *
      * @return mixed
      */
-    protected function obfuscateDecodedJsonPart($value)
+    protected function obfuscateDecodedJsonPart(mixed $value): mixed
     {
         if (is_object($value)) {
             foreach ($value as $propertyName => $propertyValue) {
@@ -83,9 +83,9 @@ class BodyObfuscator
      * @param string $key
      * @param scalar $value
      *
-     * @return string
+     * @return scalar
      */
-    protected function obfuscateScalarValue(string $key, $value): string
+    protected function obfuscateScalarValue(string $key, mixed $value): mixed
     {
         if (!is_scalar($value)) {
             throw new UnexpectedValueException('scalar value expected');
@@ -94,30 +94,20 @@ class BodyObfuscator
         if (isset($this->customRules[$lowerKey])) {
             return call_user_func($this->customRules[$lowerKey], $value, $this->valueObfuscator);
         }
-        switch ($lowerKey) {
-            case 'keyid':
-            case 'secretkey':
-            case 'publickey':
-            case 'userauthenticationtoken':
-            case 'encryptedpayload':
-            case 'decryptedpayload':
-            case 'encryptedcustomerinput':
-                return $this->valueObfuscator->obfuscateFixedLength(8);
-            case 'cvv':
-            case 'value':
-                return $this->valueObfuscator->obfuscateAll($value);
-            case 'bin':
-                return $this->valueObfuscator->obfuscateAllKeepStart($value, 6);
-            case 'accountnumber':
-            case 'cardnumber':
-            case 'iban':
-            case 'reformattedaccountnumber':
-                return $this->valueObfuscator->obfuscateAllKeepEnd($value, 4);
-            case 'expirydate':
-                return $this->valueObfuscator->obfuscateAllKeepEnd($value, 2);
-            default:
-                return $value;
-        }
+        return match ($lowerKey) {
+            'keyid', 'secretkey', 'publickey', 'userauthenticationtoken', 'encryptedpayload', 'decryptedpayload', 'encryptedcustomerinput'
+            => $this->valueObfuscator->obfuscateFixedLength(8),
+            'cvv', 'value'
+            => $this->valueObfuscator->obfuscateAll(strval($value)),
+            'bin'
+            => $this->valueObfuscator->obfuscateAllKeepStart(strval($value), 6),
+            'accountnumber', 'cardnumber', 'iban', 'reformattedaccountnumber'
+            => $this->valueObfuscator->obfuscateAllKeepEnd(strval($value), 4),
+            'expirydate'
+            => $this->valueObfuscator->obfuscateAllKeepEnd(strval($value), 2),
+            default
+            => $value,
+        };
     }
 
     /**

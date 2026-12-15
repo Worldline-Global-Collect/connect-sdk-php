@@ -65,7 +65,7 @@ class ConnectionResponse
      *
      * @return string|array
      */
-    public function getHeaderValue(string $name)
+    public function getHeaderValue(string $name): string|array
     {
         $lowerCasedName = strtolower($name);
         if (array_key_exists($lowerCasedName, $this->lowerCasedHeaderKeyMap)) {

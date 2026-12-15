@@ -16,7 +16,7 @@ class ProxyConfiguration
     /**
      * @var string|int|null
      */
-    private $port = null;
+    private string|int|null $port = null;
 
     /**
      * @var string|null
@@ -34,7 +34,7 @@ class ProxyConfiguration
      * @param string|null     $username
      * @param string|null     $password
      */
-    public function __construct(string $host, $port = null, ?string $username = null, ?string $password = null)
+    public function __construct(string $host, string|int|null $port = null, ?string $username = null, ?string $password = null)
     {
         if ($host) {
             $this->host = $host;

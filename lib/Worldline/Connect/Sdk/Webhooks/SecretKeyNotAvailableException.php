@@ -17,10 +17,10 @@ class SecretKeyNotAvailableException extends SignatureValidationException
 
     /**
      * @param string         $keyId
-     * @param string|null    $message
+     * @param string         $message
      * @param Exception|null $previous
      */
-    public function __construct(string $keyId, ?string $message = null, ?Exception $previous = null)
+    public function __construct(string $keyId, string $message, ?Exception $previous = null)
     {
         parent::__construct($message, $previous);
         $this->keyId = $keyId;

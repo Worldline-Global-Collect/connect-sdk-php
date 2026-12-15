@@ -1,6 +1,7 @@
 <?php
 namespace Worldline\Connect\Sdk\V1\Webhooks;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Worldline\Connect\Sdk\Communication\ConnectionResponse;
 use Worldline\Connect\Sdk\Communication\ResponseClassMap;
@@ -13,9 +14,7 @@ use Worldline\Connect\Sdk\Webhooks\SecretKeyNotAvailableException;
 use Worldline\Connect\Sdk\Webhooks\SecretKeyStore;
 use Worldline\Connect\Sdk\Webhooks\SignatureValidationException;
 
-/**
- * @group webhooks
- */
+#[Group('webhooks')]
 class WebhooksHelperTest extends TestCase
 {
     const SIGNATURE_HEADER = 'X-GCS-Signature';
@@ -98,14 +97,14 @@ EOD;
 
     private string $invalidBody;
 
-    public function __construct()
+    public function setUp(): void
     {
-        parent::__construct();
+        parent::setUp();
         $this->validBody = preg_replace("/\r\n/", "\n", self::VALID_BODY_WITHOUT_LINEBREAK_FIX);
         $this->invalidBody = preg_replace("/\r\n/", "\n", self::INVALID_BODY_WITHOUT_LINEBREAK_FIX);
     }
 
-    public function testUnmarshalApiVersionMismatch()
+    public function testUnmarshalApiVersionMismatch(): void
     {
         $secretKeyStore = new InMemorySecretKeyStore(array(self::KEY_ID => self::SECRET_KEY));
         $helper = new ApiVersionMismatchTestingWebhooksHelper($secretKeyStore);
@@ -121,7 +120,7 @@ EOD;
         $this->fail('an expected exception has not been raised');
     }
 
-    public function testUnmarshalNoSecretKeyAvailable()
+    public function testUnmarshalNoSecretKeyAvailable(): void
     {
         $secretKeyStore = new InMemorySecretKeyStore();
         $helper = $this->createHelper($secretKeyStore);
@@ -137,7 +136,7 @@ EOD;
         $this->fail('an expected exception has not been raised');
     }
 
-    public function testUnmarshalMissingHeaders()
+    public function testUnmarshalMissingHeaders(): void
     {
         $secretKeyStore = new InMemorySecretKeyStore(array(self::KEY_ID => self::SECRET_KEY));
         $helper = $this->createHelper($secretKeyStore);
@@ -152,7 +151,7 @@ EOD;
         $this->fail('an expected exception has not been raised');
     }
 
-    public function testUnmarshalSuccess()
+    public function testUnmarshalSuccess(): void
     {
         $secretKeyStore = new InMemorySecretKeyStore(array(self::KEY_ID => self::SECRET_KEY));
         $helper = $this->createHelper($secretKeyStore);
@@ -199,7 +198,7 @@ EOD;
         $this->assertTrue($event->payment->statusOutput->isAuthorized);
     }
 
-    public function testUnmarshalInvalidBody()
+    public function testUnmarshalInvalidBody(): void
     {
         $secretKeyStore = new InMemorySecretKeyStore(array(self::KEY_ID => self::SECRET_KEY));
         $helper = $this->createHelper($secretKeyStore);
@@ -214,7 +213,7 @@ EOD;
         $this->fail('an expected exception has not been raised');
     }
 
-    public function testUnmarshalInvalidSecretKey()
+    public function testUnmarshalInvalidSecretKey(): void
     {
         $invalidSecretKey = '1' . self::SECRET_KEY;
         $secretKeyStore = new InMemorySecretKeyStore(array(self::KEY_ID => $invalidSecretKey));
@@ -230,7 +229,7 @@ EOD;
         $this->fail('an expected exception has not been raised');
     }
 
-    public function testUnmarshalInvalidSignature()
+    public function testUnmarshalInvalidSignature(): void
     {
         $secretKeyStore = new InMemorySecretKeyStore(array(self::KEY_ID => self::SECRET_KEY));
         $helper = $this->createHelper($secretKeyStore);

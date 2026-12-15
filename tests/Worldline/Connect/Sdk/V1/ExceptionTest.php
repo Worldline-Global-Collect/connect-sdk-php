@@ -1,6 +1,7 @@
 <?php
 namespace Worldline\Connect\Sdk\V1;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\Client;
 use Worldline\Connect\Sdk\Communication\ConnectionResponse;
 use Worldline\Connect\Sdk\Communicator;
@@ -15,19 +16,17 @@ use Worldline\Connect\Sdk\V1\Domain\PayoutResult;
 use Worldline\Connect\Sdk\V1\Domain\RefundErrorResponse;
 use Worldline\Connect\Sdk\V1\Domain\RefundResult;
 
-/**
- * @group exceptions
- */
+#[Group('exceptions')]
 class ExceptionTest extends TestCase
 {
-    public function testExceptionWithoutErrors()
+    public function testExceptionWithoutErrors(): void
     {
         $responseException = new ResponseException(0, new ErrorResponse());
         $this->assertEmpty($responseException->getErrorId());
         $this->assertCount(0, $responseException->getErrors());
     }
 
-    public function testExceptionStringRepresentation()
+    public function testExceptionStringRepresentation(): void
     {
         $httpStatusCode = 400;
         $errorResponseJsonString = <<<'EOD'
@@ -63,7 +62,7 @@ EOD;
         $this->assertEquals(str_replace("\r\n", "\n", $expectedResponseExceptionString), str_replace("\r\n", "\n", (string) $responseException));
     }
 
-    public function testValidationException()
+    public function testValidationException(): void
     {
         $this->expectException(ValidationException::class);
 
@@ -92,7 +91,7 @@ EOD;
         $client->v1()->merchant($this->getMerchantId())->services()->getIINdetails($emptyBody);
     }
 
-    public function testDeclinedPaymentException()
+    public function testDeclinedPaymentException(): void
     {
         $paymentErrorResponse = new PaymentErrorResponse();
         $declinedPaymentException = new DeclinedPaymentException(0, $paymentErrorResponse);
@@ -101,7 +100,7 @@ EOD;
         $this->assertSame($paymentErrorResponse->paymentResult, $declinedPaymentException->getCreatePaymentResult());
     }
 
-    public function testDeclinedPayoutException()
+    public function testDeclinedPayoutException(): void
     {
         $payoutErrorResponse = new PayoutErrorResponse();
         $declinedPayoutException = new DeclinedPayoutException(0, $payoutErrorResponse);
@@ -110,7 +109,7 @@ EOD;
         $this->assertSame($payoutErrorResponse->payoutResult, $declinedPayoutException->getPayoutResult());
     }
 
-    public function testDeclinedRefundException()
+    public function testDeclinedRefundException(): void
     {
         $refundErrorResponse = new RefundErrorResponse();
         $declinedRefundException = new DeclinedRefundException(0, $refundErrorResponse);

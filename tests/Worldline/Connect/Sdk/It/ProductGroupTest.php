@@ -1,22 +1,18 @@
 <?php
 namespace Worldline\Connect\Sdk\It;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\ClientTestCase;
 use Worldline\Connect\Sdk\V1\ApiException;
-use Worldline\Connect\Sdk\V1\Domain\PaymentProductGroupResponse;
 use Worldline\Connect\Sdk\V1\Merchant\Productgroups\GetProductgroupParams;
 
-/**
- * @group integration
- *
- */
+#[Group('integration')]
 class ProductGroupTest extends ClientTestCase
 {
     /**
-     * @return PaymentProductGroupResponse
      * @throws ApiException
      */
-    public function testRetrievePaymentProductGroup()
+    public function testRetrievePaymentProductGroup(): void
     {
         $client = $this->getClient();
         $merchantId = $this->getMerchantId();
@@ -31,6 +27,5 @@ class ProductGroupTest extends ClientTestCase
 
         $paymentProductResponse = $client->v1()->merchant($merchantId)->productgroups()->get("cards", $getParams);
         $this->assertEquals("cards", $paymentProductResponse->id);
-        return $paymentProductResponse;
     }
 }

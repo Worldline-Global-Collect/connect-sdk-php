@@ -5,82 +5,77 @@ use PHPUnit\Framework\TestCase;
 
 class HttpHeaderHelperTest extends TestCase
 {
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
-    public function testGenerateStatusLine()
+    public function testGenerateStatusLine(): void
     {
         $rawHeaders = array('HTTP/1.0 200 OK');
         $headers = array('HTTP/1.0 200 OK');
         $this->assertEquals($rawHeaders, HttpHeaderHelper::generateRawHeaders($headers));
     }
 
-    public function testParseStatusLine()
+    public function testParseStatusLine(): void
     {
         $rawHeaders = array('HTTP/1.0 200 OK');
         $headers = array('HTTP/1.0 200 OK');
         $this->assertEquals($headers, HttpHeaderHelper::parseRawHeaders($rawHeaders));
     }
 
-    public function testGenerateContentTypeHeader()
+    public function testGenerateContentTypeHeader(): void
     {
         $rawHeaders = array('Content-Type: text/html');
         $headers = array('Content-Type' => 'text/html');
         $this->assertEquals($rawHeaders, HttpHeaderHelper::generateRawHeaders($headers));
     }
 
-    public function testParseContentTypeHeader()
+    public function testParseContentTypeHeader(): void
     {
         $rawHeaders = array('Content-Type: text/html');
         $headers = array('Content-Type' => 'text/html');
         $this->assertEquals($headers, HttpHeaderHelper::parseRawHeaders($rawHeaders));
     }
 
-    public function testGenerateDuplicateHeader()
+    public function testGenerateDuplicateHeader(): void
     {
         $rawHeaders = array('Cache-Control: no-cache', 'Cache-Control: no-store');
         $headers = array('Cache-Control' => array('no-cache', 'no-store'));
         $this->assertEquals($rawHeaders, HttpHeaderHelper::generateRawHeaders($headers));
     }
 
-    public function testParseDuplicateHeader()
+    public function testParseDuplicateHeader(): void
     {
         $rawHeaders = array('Cache-Control: no-cache', 'Cache-Control: no-store');
         $headers = array('Cache-Control' => array('no-cache', 'no-store'));
         $this->assertEquals($headers, HttpHeaderHelper::parseRawHeaders($rawHeaders));
     }
 
-    public function testGenerateMultiLineHeader()
+    public function testGenerateMultiLineHeader(): void
     {
         $rawHeaders = array('Powered-By: Acme', "\tInc.");
         $headers = array('Powered-By' => "Acme\r\n\tInc.");
         $this->assertEquals($rawHeaders, HttpHeaderHelper::generateRawHeaders($headers));
     }
 
-    public function testParseMultiLineHeader()
+    public function testParseMultiLineHeader(): void
     {
         $rawHeaders = array('Powered-By: Acme', "\tInc.");
         $headers = array('Powered-By' => "Acme\r\n\tInc.");
         $this->assertEquals($headers, HttpHeaderHelper::parseRawHeaders($rawHeaders));
     }
 
-    public function testGenerateStatusLineAndContentTypeHeader()
+    public function testGenerateStatusLineAndContentTypeHeader(): void
     {
         $rawHeaders = array('HTTP/1.0 200 OK', 'Content-Type: text/html');
         $headers = array('HTTP/1.0 200 OK', 'Content-Type' => 'text/html');
         $this->assertEquals($rawHeaders, HttpHeaderHelper::generateRawHeaders($headers));
     }
 
-    public function testParseStatusLineAndContentTypeHeader()
+    public function testParseStatusLineAndContentTypeHeader(): void
     {
         $rawHeaders = array('HTTP/1.0 200 OK', 'Content-Type: text/html');
         $headers = array('HTTP/1.0 200 OK', 'Content-Type' => 'text/html');
         $this->assertEquals($headers, HttpHeaderHelper::parseRawHeaders($rawHeaders));
     }
 
-    public function testGenerateParseStatusLineAndSimpleHeaders()
+    public function testGenerateParseStatusLineAndSimpleHeaders(): void
     {
         $headers = array(
             0 => 'HTTP/1.1 200 OK',
@@ -92,7 +87,7 @@ class HttpHeaderHelperTest extends TestCase
         $this->assertEquals($headers, HttpHeaderHelper::parseRawHeaders($rawHeader));
     }
 
-    public function testGenerateParseStatusLineAndDuplicateHeaders()
+    public function testGenerateParseStatusLineAndDuplicateHeaders(): void
     {
         $headers = array(
             0 => 'HTTP/1.1 200 OK',

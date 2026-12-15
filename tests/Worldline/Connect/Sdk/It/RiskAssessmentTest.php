@@ -1,6 +1,7 @@
 <?php
 namespace Worldline\Connect\Sdk\It;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\ClientTestCase;
 use Worldline\Connect\Sdk\V1\ApiException;
 use Worldline\Connect\Sdk\V1\Domain\Address;
@@ -10,16 +11,13 @@ use Worldline\Connect\Sdk\V1\Domain\CustomerRiskAssessment;
 use Worldline\Connect\Sdk\V1\Domain\OrderRiskAssessment;
 use Worldline\Connect\Sdk\V1\Domain\RiskAssessmentBankAccount;
 
-/**
- * @group integration
- *
- */
+#[Group('integration')]
 class RiskAssessmentTest extends ClientTestCase
 {
     /**
      * @throws ApiException
      */
-    public function testRiskAssessBankAccount()
+    public function testRiskAssessBankAccount(): void
     {
         $this->markTestSkipped("Risk assessments are not available for pre-prod sandbox accounts");
 
@@ -53,7 +51,5 @@ class RiskAssessmentTest extends ClientTestCase
 
         $response = $client->v1()->merchant($merchantId)->riskassessments()->bankaccounts($riskAssessmentBankAccount);
         $this->assertNotEmpty($response->results);
-
-        return $response;
     }
 }

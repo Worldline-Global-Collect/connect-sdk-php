@@ -1,20 +1,20 @@
 <?php
 namespace Worldline\Connect\Sdk\Communication;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group obfuscation
- */
+#[Group('obfuscation')]
 class CommunicatorLoggerHelperTest extends TestCase
 {
     /**
-     * @dataProvider uriProvider
      * @param string $requestUri
      * @param string $endpoint
      * @param string $relativeUriPathWithRequestParameters
      */
-    public function testUriSplitting(string $requestUri, string $endpoint, string $relativeUriPathWithRequestParameters)
+    #[DataProvider('uriProvider')]
+    public function testUriSplitting(string $requestUri, string $endpoint, string $relativeUriPathWithRequestParameters): void
     {
         $communicatorLoggingHelper = new CommunicatorLoggerHelper();
         $this->assertEquals($endpoint, $communicatorLoggingHelper->getEndpoint($requestUri));
@@ -28,7 +28,7 @@ class CommunicatorLoggerHelperTest extends TestCase
     /**
      * @return array
      */
-    public function uriProvider(): array
+    public static function uriProvider(): array
     {
         return array(
             array(

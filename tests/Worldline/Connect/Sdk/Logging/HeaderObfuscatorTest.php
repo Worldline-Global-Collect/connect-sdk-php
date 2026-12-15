@@ -1,22 +1,22 @@
 <?php
 namespace Worldline\Connect\Sdk\Logging;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group obfuscation
- */
+#[Group('obfuscation')]
 class HeaderObfuscatorTest extends TestCase
 {
     /**
-     * @dataProvider headerObfuscatorProvider
      * @param string[] $headers
      * @param string[] $obfuscatedHeaders
      */
+    #[DataProvider('headerObfuscatorProvider')]
     public function testHeaderObfuscator(
         array $headers,
         array $obfuscatedHeaders
-    ) {
+    ): void {
         $headerObfuscator = new HeaderObfuscator();
         $this->assertEquals($obfuscatedHeaders, $headerObfuscator->obfuscateHeaders($headers));
     }
@@ -24,7 +24,7 @@ class HeaderObfuscatorTest extends TestCase
     /**
      * @return array
      */
-    public function headerObfuscatorProvider(): array
+    public static function headerObfuscatorProvider(): array
     {
         return array(
             array(
@@ -57,14 +57,14 @@ class HeaderObfuscatorTest extends TestCase
         );
     }
     /**
-     * @dataProvider customHeaderObfuscatorProvider
      * @param string[] $headers
      * @param string[] $obfuscatedHeaders
      */
+    #[DataProvider('customHeaderObfuscatorProvider')]
     public function testCustomHeaderObfuscator(
         array $headers,
         array $obfuscatedHeaders
-    ) {
+    ): void {
         $headerObfuscator = new HeaderObfuscator();
         $headerObfuscator->setCustomRule(
             'content-type',
@@ -74,7 +74,7 @@ class HeaderObfuscatorTest extends TestCase
         );
         $headerObfuscator->setCustomRule(
             'authorization',
-            function ($value) {
+            function () {
                 return '*****';
             }
         );
@@ -84,7 +84,7 @@ class HeaderObfuscatorTest extends TestCase
     /**
      * @return array
      */
-    public function customHeaderObfuscatorProvider(): array
+    public static function customHeaderObfuscatorProvider(): array
     {
         return array(
             array(

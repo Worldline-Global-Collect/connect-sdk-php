@@ -69,6 +69,6 @@ class ResponseFactory
     private function isJsonContentType(string $contentType): bool
     {
         return $contentType === static::MIME_APPLICATION_JSON
-            || substr($contentType, 0, strlen(static::MIME_APPLICATION_JSON)) === static::MIME_APPLICATION_JSON;
+            || str_starts_with($contentType, static::MIME_APPLICATION_JSON);
     }
 }

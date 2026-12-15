@@ -1,16 +1,14 @@
 <?php
 namespace Worldline\Connect\Sdk;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\V1\Domain\APIError;
 use Worldline\Connect\Sdk\V1\Domain\ErrorResponse;
 
-/**
- * @group generated_code
- *
- */
+#[Group('generated_code')]
 class GeneratedCodeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testJsonMarshalling()
+    public function testJsonMarshalling(): void
     {
         $errorResponse = new ErrorResponse();
         $errorResponse->errorId = '123';

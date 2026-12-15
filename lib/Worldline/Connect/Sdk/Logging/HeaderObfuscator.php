@@ -42,23 +42,18 @@ class HeaderObfuscator
      *
      * @return array|string
      */
-    protected function obfuscateHeaderValue(string $key, $value)
+    protected function obfuscateHeaderValue(string $key, array|string $value): array|string
     {
         $lowerKey = mb_strtolower($key, 'UTF-8');
         if (isset($this->customRules[$lowerKey])) {
             return $this->replaceHeaderValueWithCustomRule($value, $this->customRules[$lowerKey]);
         }
-        switch ($lowerKey) {
-            case 'authorization':
-            case 'www-authenticate':
-            case 'proxy-authenticate':
-            case 'proxy-authorization':
-            case 'x-gcs-authentication-token':
-            case 'x-gcs-callerpassword':
-                return $this->replaceHeaderValueWithFixedNumberOfCharacters($value, 8);
-            default:
-                return $value;
-        }
+        return match ($lowerKey) {
+            'authorization', 'www-authenticate', 'proxy-authenticate', 'proxy-authorization', 'x-gcs-authentication-token', 'x-gcs-callerpassword'
+            => $this->replaceHeaderValueWithFixedNumberOfCharacters($value, 8),
+            default
+            => $value,
+        };
     }
 
     /**
@@ -67,7 +62,7 @@ class HeaderObfuscator
      *
      * @return array|string
      */
-    protected function replaceHeaderValueWithFixedNumberOfCharacters($value, int $numberOfCharacters)
+    protected function replaceHeaderValueWithFixedNumberOfCharacters(array|string $value, int $numberOfCharacters): array|string
     {
         if (is_array($value)) {
             return array_fill(0, count($value), $this->valueObfuscator->obfuscateFixedLength($numberOfCharacters));
@@ -82,7 +77,7 @@ class HeaderObfuscator
      *
      * @return array|string
      */
-    protected function replaceHeaderValueWithCustomRule($value, callable $customRule)
+    protected function replaceHeaderValueWithCustomRule(array|string $value, callable $customRule): array|string
     {
         if (is_array($value)) {
             return array_map(

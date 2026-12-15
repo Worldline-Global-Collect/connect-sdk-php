@@ -1,28 +1,28 @@
 <?php
 namespace Worldline\Connect\Sdk\Communication;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group obfuscation
- */
+#[Group('obfuscation')]
 class HttpObfuscatorTest extends TestCase
 {
     /**
-     * @dataProvider rawObfuscatedRequestProvider
      * @param string $requestMethod
      * @param string $relativeRequestUri
      * @param array $requestHeaders
      * @param string $requestBody
      * @param string $expectedRawObfuscatedRequest
      */
+    #[DataProvider('rawObfuscatedRequestProvider')]
     public function testRawObfuscatedRequest(
         string $requestMethod,
         string $relativeRequestUri,
         array  $requestHeaders,
         string $requestBody,
         string $expectedRawObfuscatedRequest
-    ) {
+    ): void {
         $httpObfuscator = new HttpObfuscator();
         $this->assertEquals(
             $expectedRawObfuscatedRequest,
@@ -33,7 +33,7 @@ class HttpObfuscatorTest extends TestCase
     /**
      * @return array
      */
-    public function rawObfuscatedRequestProvider(): array
+    public static function rawObfuscatedRequestProvider(): array
     {
         return array(
             array(
@@ -78,11 +78,11 @@ class HttpObfuscatorTest extends TestCase
     }
 
     /**
-     * @dataProvider rawObfuscatedResponseProvider
      * @param ConnectionResponse $response
      * @param string $expectedRawObfuscatedResponse
      */
-    public function testRawObfuscatedResponse(ConnectionResponse $response, string $expectedRawObfuscatedResponse)
+    #[DataProvider('rawObfuscatedResponseProvider')]
+    public function testRawObfuscatedResponse(ConnectionResponse $response, string $expectedRawObfuscatedResponse): void
     {
         $httpObfuscator = new HttpObfuscator();
         $this->assertEquals(
@@ -94,7 +94,7 @@ class HttpObfuscatorTest extends TestCase
     /**
      * @return array
      */
-    public function rawObfuscatedResponseProvider(): array
+    public static function rawObfuscatedResponseProvider(): array
     {
         return array(
             array(

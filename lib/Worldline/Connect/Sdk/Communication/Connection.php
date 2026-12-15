@@ -37,7 +37,7 @@ interface Connection
      *
      * @return void
      */
-    public function post(string $requestUri, array $requestHeaders, $body, callable $responseHandler): void;
+    public function post(string $requestUri, array $requestHeaders, string|MultipartFormDataObject $body, callable $responseHandler): void;
 
     /**
      * @param string                         $requestUri
@@ -48,7 +48,7 @@ interface Connection
      *
      * @return void
      */
-    public function put(string $requestUri, array $requestHeaders, $body, callable $responseHandler): void;
+    public function put(string $requestUri, array $requestHeaders, string|MultipartFormDataObject $body, callable $responseHandler): void;
 
     /**
      * @param CommunicatorLogger $communicatorLogger

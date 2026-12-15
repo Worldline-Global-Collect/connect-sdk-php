@@ -1,22 +1,18 @@
 <?php
 namespace Worldline\Connect\Sdk\It;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\ClientTestCase;
 use Worldline\Connect\Sdk\V1\ApiException;
-use Worldline\Connect\Sdk\V1\Domain\ConvertAmount;
 use Worldline\Connect\Sdk\V1\Merchant\Services\ConvertAmountParams;
 
-/**
- * @group integration
- *
- */
+#[Group('integration')]
 class ConvertAmountTest extends ClientTestCase
 {
     /**
-     * @return ConvertAmount
      * @throws ApiException
      */
-    public function testConvertAmount()
+    public function testConvertAmount(): void
     {
         $client = $this->getClient();
         $merchantId = $this->getMerchantId();
@@ -28,7 +24,5 @@ class ConvertAmountTest extends ClientTestCase
 
         $response = $client->v1()->merchant($merchantId)->services()->convertAmount($convertAmountParams);
         $this->assertNotNull($response->convertedAmount);
-
-        return $response;
     }
 }

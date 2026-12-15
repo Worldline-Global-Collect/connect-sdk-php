@@ -2,16 +2,15 @@
 namespace Worldline\Connect\Sdk\Communication;
 
 use ErrorException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 use Worldline\Connect\Sdk\Communicator;
 use Worldline\Connect\Sdk\Logging\BodyObfuscator;
 use Worldline\Connect\Sdk\Logging\HeaderObfuscator;
 use Worldline\Connect\Sdk\TestCase;
 
-/**
- * @group default_connection
- *
- */
+#[Group('default_connection')]
 class DefaultConnectionTest extends TestCase
 {
     /** @var DefaultConnection */
@@ -25,7 +24,7 @@ class DefaultConnectionTest extends TestCase
         $this->connection->setHeaderObfuscator(new HeaderObfuscator());
     }
 
-    public function testNonJson404()
+    public function testNonJson404(): void
     {
         $responseBuilder = new ResponseBuilder();
         $responseHandler = function ($httpStatusCode, $data, $headers) use ($responseBuilder) {
@@ -38,7 +37,7 @@ class DefaultConnectionTest extends TestCase
         $this->assertEquals(404, $responseBuilder->getResponse()->getHttpStatusCode());
     }
 
-    public function testTestConnection()
+    public function testTestConnection(): void
     {
         $responseBuilder = new ResponseBuilder();
         $responseHandler = function ($httpStatusCode, $data, $headers) use ($responseBuilder) {
@@ -56,33 +55,37 @@ class DefaultConnectionTest extends TestCase
         $this->assertEquals(array('result' => 'OK'), json_decode($response->getBody(), true));
     }
 
-    public function testCurlErrors()
+    public function testCurlErrors(): void
     {
-        $expectedErrorCodeByDomain = array(
-            '' => CURLE_URL_MALFORMAT,
-            'foo://bar' => CURLE_UNSUPPORTED_PROTOCOL,
-            'http://non-existing-domain' => CURLE_COULDNT_RESOLVE_HOST,
-            'https://expired.badssl.com' => CURLE_SSL_CACERT
+        $expectedErrorCodesByDomain = array(
+            '' => array(CURLE_URL_MALFORMAT),
+            'foo://bar' => array(CURLE_UNSUPPORTED_PROTOCOL),
+            'http://non-existing-domain' => array(CURLE_COULDNT_RESOLVE_HOST),
+            'https://expired.badssl.com' => array(CURLE_SSL_CACERT, CURLE_SSL_CONNECT_ERROR)
         );
-        foreach ($expectedErrorCodeByDomain as $domain => $expectedErrorCode) {
+        foreach ($expectedErrorCodesByDomain as $domain => $expectedErrorCodes) {
             try {
                 $responseHandler = function ($httpStatusCode, $data, $headers) {
                 };
 
                 $this->connection->get($domain, [], $responseHandler);
             } catch (ErrorException $e) {
-                $expectedErrorMessage = 'cURL error ' . $expectedErrorCode;
-                if (function_exists('curl_strerror')) {
-                    $expectedErrorMessage .= ' (' . curl_strerror($expectedErrorCode) . ')';
+                $expectedErrorMessages = array();
+                foreach ($expectedErrorCodes as $expectedErrorCode) {
+                    $expectedErrorMessage = 'cURL error ' . $expectedErrorCode;
+                    if (function_exists('curl_strerror')) {
+                        $expectedErrorMessage .= ' (' . curl_strerror($expectedErrorCode) . ')';
+                    }
+                    $expectedErrorMessages[] = $expectedErrorMessage;
                 }
-                $this->assertEquals($expectedErrorMessage, $e->getMessage());
+                $this->assertContains($e->getMessage(), $expectedErrorMessages);
                 continue;
             }
             $this->fail('An expected exception has not been raised');
         }
     }
 
-    public function testConnectTimeoutExceeded()
+    public function testConnectTimeoutExceeded(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         // Without this connect timeout, a cURL error 7 (Couldn't connect to server) is thrown instead
@@ -109,7 +112,7 @@ class DefaultConnectionTest extends TestCase
         }
     }
 
-    public function testReadTimeoutExceeded()
+    public function testReadTimeoutExceeded(): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setConnectTimeout(-1);
@@ -130,11 +133,11 @@ class DefaultConnectionTest extends TestCase
     }
 
     /**
-     * @dataProvider timeoutAndDelayProvider
      * @param int $timeout
      * @param int $delay
      */
-    public function testReadTimeoutNotExceeded(int $timeout, int $delay)
+    #[DataProvider('timeoutAndDelayProvider')]
+    public function testReadTimeoutNotExceeded(int $timeout, int $delay): void
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicatorConfiguration->setConnectTimeout(-1);
@@ -149,7 +152,7 @@ class DefaultConnectionTest extends TestCase
         $this->assertEquals(200, $responseBuilder->getResponse()->getHttpStatusCode());
     }
 
-    public function timeoutAndDelayProvider(): array
+    public static function timeoutAndDelayProvider(): array
     {
         print "Returning timeouts and delays";
         return array(
@@ -159,12 +162,11 @@ class DefaultConnectionTest extends TestCase
         );
     }
 
-    private function getRequestHeaders(string $httpMethod, string $relativeUri, string $contentType = '')
+    private function getRequestHeaders(string $httpMethod, string $relativeUri, string $contentType = ''): array
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicator = new Communicator($communicatorConfiguration);
         $method = new ReflectionMethod($communicator, 'getRequestHeaders');
-        $method->setAccessible(true);
         return $method->invoke($communicator, $httpMethod, $relativeUri, $contentType);
     }
 }

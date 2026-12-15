@@ -22,12 +22,12 @@ class MultipartFormDataObject
     private string $contentType;
 
     /**
-     * @var array
+     * @var array<string, string>
      */
     private array $values;
 
     /**
-     * @var array
+     * @var array<string, UploadableFile>
      */
     private array $files;
 
@@ -56,7 +56,7 @@ class MultipartFormDataObject
     }
 
     /**
-     * @return array
+     * @return array<string, string>
      */
     public function getValues(): array
     {
@@ -64,7 +64,7 @@ class MultipartFormDataObject
     }
 
     /**
-     * @return array
+     * @return array<string, UploadableFile>
      */
     public function getFiles(): array
     {

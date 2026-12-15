@@ -1,17 +1,16 @@
 <?php
 namespace Worldline\Connect\Sdk\Logging;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use SplTempFileObject;
 use Worldline\Connect\Sdk\V1\Domain\ErrorResponse;
 use Worldline\Connect\Sdk\V1\ResponseException;
 
-/**
- * @group logging
- */
+#[Group('logging')]
 class SplFileObjectLoggerTest extends TestCase
 {
-    public function testLog()
+    public function testLog(): void
     {
         $temp = new SplTempFileObject();
         $logger = new SplFileObjectLogger($temp);
@@ -26,7 +25,7 @@ class SplFileObjectLoggerTest extends TestCase
         $this->assertEquals($message . PHP_EOL, $content);
     }
 
-    public function testLogException()
+    public function testLogException(): void
     {
         $temp = new SplTempFileObject();
         $logger = new SplFileObjectLogger($temp);

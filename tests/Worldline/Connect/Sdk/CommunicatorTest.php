@@ -1,16 +1,14 @@
 <?php
 namespace Worldline\Connect\Sdk;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\Communication\ErrorResponseException;
 use Worldline\Connect\Sdk\Communication\InvalidResponseException;
 use Worldline\Connect\Sdk\Communication\ResponseClassMap;
 use Worldline\Connect\Sdk\TestUtil\AppendingBodyHandler;
 use Worldline\Connect\Sdk\V1\Merchant\Products\FindProductsParams;
 
-/**
- * @group communicator
- *
- */
+#[Group('communicator')]
 class CommunicatorTest extends TestCase
 {
 
@@ -32,7 +30,7 @@ class CommunicatorTest extends TestCase
     {
     }
 
-    public function testApiRequestGet()
+    public function testApiRequestGet(): void
     {
         // This method just tests that calling get doesn't fail
         $this->expectNotToPerformAssertions();
@@ -46,7 +44,7 @@ class CommunicatorTest extends TestCase
     }
 
     // skipped, as Connect now returns a JSON error response for invalid URLs, including non-numeric payment product ids
-    public function skipExceptionInvalidUrl()
+    public function skipExceptionInvalidUrl(): void
     {
         try {
             $relativeUri = sprintf('/v1/%s/foo', $this->getMerchantId());
@@ -58,7 +56,7 @@ class CommunicatorTest extends TestCase
         $this->fail('an expected exception has not been raised');
     }
 
-    public function testApiRequestPost()
+    public function testApiRequestPost(): void
     {
         $this->expectException(ErrorResponseException::class);
 
@@ -66,7 +64,7 @@ class CommunicatorTest extends TestCase
         $this->defaultCommunicator->post($this->defaultResponseClassMap, $relativeUri);
     }
 
-    public function testApiRequestPut()
+    public function testApiRequestPut(): void
     {
         $this->expectException(InvalidResponseException::class);
 
@@ -74,7 +72,7 @@ class CommunicatorTest extends TestCase
         $this->defaultCommunicator->put($this->defaultResponseClassMap, $relativeUri);
     }
 
-    public function testApiRequestDelete()
+    public function testApiRequestDelete(): void
     {
         $this->expectException(ErrorResponseException::class);
 
@@ -82,7 +80,7 @@ class CommunicatorTest extends TestCase
         $this->defaultCommunicator->delete($this->defaultResponseClassMap, $relativeUri);
     }
 
-    public function testApiRequestGetWithBinaryResponse()
+    public function testApiRequestGetWithBinaryResponse(): void
     {
         $bodyHandler = new AppendingBodyHandler();
         $relativeUri = sprintf('/v1/%s/products', $this->getMerchantId());
@@ -102,13 +100,13 @@ class CommunicatorTest extends TestCase
         $this->assertStringEndsWith('}', $bodyHandler->getBody());
     }
 
-    public function testApiRequestPostWithBinaryResponse()
+    public function testApiRequestPostWithBinaryResponse(): void
     {
         $bodyHandler = new AppendingBodyHandler();
         try {
             $relativeUri = sprintf('/v1/%s/payments/1/tokenize', $this->getMerchantId());
             $this->defaultCommunicator->postWithBinaryResponse(array($bodyHandler, 'handleBodyPart'), $this->defaultResponseClassMap, $relativeUri);
-        } catch (ErrorResponseException $e) {
+        } catch (ErrorResponseException) {
             // the body handler is not called
             $this->assertEquals('', $bodyHandler->getBody());
             return;
@@ -116,13 +114,13 @@ class CommunicatorTest extends TestCase
         $this->fail();
     }
 
-    public function testApiRequestPutWithBinaryResponse()
+    public function testApiRequestPutWithBinaryResponse(): void
     {
         $bodyHandler = new AppendingBodyHandler();
         try {
             $relativeUri = sprintf('/v1/%s/tokens/1', $this->getMerchantId());
             $this->defaultCommunicator->putWithBinaryResponse(array($bodyHandler, 'handleBodyPart'), $this->defaultResponseClassMap, $relativeUri);
-        } catch (InvalidResponseException $e) {
+        } catch (InvalidResponseException) {
             // the body handler is not called
             $this->assertEquals('', $bodyHandler->getBody());
             return;
@@ -130,13 +128,13 @@ class CommunicatorTest extends TestCase
         $this->fail();
     }
 
-    public function testApiRequestDeleteWithBinaryResponse()
+    public function testApiRequestDeleteWithBinaryResponse(): void
     {
         $bodyHandler = new AppendingBodyHandler();
         try {
             $relativeUri = sprintf('/v1/%s/tokens/1', $this->getMerchantId());
             $this->defaultCommunicator->deleteWithBinaryResponse(array($bodyHandler, 'handleBodyPart'), $this->defaultResponseClassMap, $relativeUri);
-        } catch (ErrorResponseException $e) {
+        } catch (ErrorResponseException) {
             // the body handler is not called
             $this->assertEquals('', $bodyHandler->getBody());
             return;

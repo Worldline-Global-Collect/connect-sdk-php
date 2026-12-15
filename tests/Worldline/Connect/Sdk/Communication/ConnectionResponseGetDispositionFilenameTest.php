@@ -1,24 +1,21 @@
 <?php
 namespace Worldline\Connect\Sdk\Communication;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group default_connection
- *
- */
+#[Group('default_connection')]
 class ConnectionResponseGetDispositionFilenameTest extends TestCase
 {
-    /**
-     * @dataProvider dispositionFilenameProvider
-     */
-    public function testGetDispositionFilename(string $headerValue, ?string $expected)
+    #[DataProvider('dispositionFilenameProvider')]
+    public function testGetDispositionFilename(string $headerValue, ?string $expected): void
     {
         $headers = array('Content-Disposition' => $headerValue);
         $this->assertEquals($expected, ConnectionResponse::getDispositionFilename($headers));
     }
 
-    public function dispositionFilenameProvider(): array
+    public static function dispositionFilenameProvider(): array
     {
         return array(
             array('attachment; filename=testfile',   'testfile'),

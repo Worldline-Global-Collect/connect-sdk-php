@@ -1,15 +1,13 @@
 <?php
 namespace Worldline\Connect\Sdk\Authentication;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\TestCase;
 
-/**
- * @group authentication
- *
- */
+#[Group('authentication')]
 class V1HMACAuthenticatorTest extends TestCase
 {
-    public function testGetAuthorization()
+    public function testGetAuthorization(): void
     {
         $configuration = $this->getCommunicatorConfiguration();
         $configuration->setApiKeyId('apiKeyId');
@@ -32,7 +30,7 @@ class V1HMACAuthenticatorTest extends TestCase
         $this->assertEquals('GCS v1HMAC:apiKeyId:VfnXpPBQQoHZivTcAg0JvOWkhnzlPnaCPKpTQn/uMJM=', $authorization);
     }
 
-    public function testGetAuthorizationMinimal()
+    public function testGetAuthorizationMinimal(): void
     {
         $configuration = $this->getCommunicatorConfiguration();
         $configuration->setApiKeyId('EC36A74A98D21');

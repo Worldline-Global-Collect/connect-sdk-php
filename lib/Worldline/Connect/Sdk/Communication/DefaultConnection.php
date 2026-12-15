@@ -1,6 +1,8 @@
 <?php
 namespace Worldline\Connect\Sdk\Communication;
 
+use CurlHandle;
+use CurlMultiHandle;
 use ErrorException;
 use Exception;
 use Robtimus\Multipart\MultipartFormData;
@@ -19,9 +21,9 @@ use Worldline\Connect\Sdk\ProxyConfiguration;
 class DefaultConnection implements Connection
 {
     /**
-     * @var resource|null
+     * @var CurlMultiHandle|null
      */
-    protected $multiHandle = null;
+    protected ?CurlMultiHandle $multiHandle = null;
 
     /**
      * @var CommunicatorLogger|null
@@ -121,7 +123,7 @@ class DefaultConnection implements Connection
      *
      * @return void
      */
-    public function post(string $requestUri, array $requestHeaders, $body, callable $responseHandler): void
+    public function post(string $requestUri, array $requestHeaders, string|MultipartFormDataObject $body, callable $responseHandler): void
     {
         $requestId = UuidGenerator::generatedUuid();
         $bodyToLog = is_string($body) ? $body : '<binary content>';
@@ -146,7 +148,7 @@ class DefaultConnection implements Connection
      *
      * @return void
      */
-    public function put(string $requestUri, array $requestHeaders, $body, callable $responseHandler): void
+    public function put(string $requestUri, array $requestHeaders, string|MultipartFormDataObject $body, callable $responseHandler): void
     {
         $requestId = UuidGenerator::generatedUuid();
         $bodyToLog = is_string($body) ? $body : '<binary content>';
@@ -192,11 +194,11 @@ class DefaultConnection implements Connection
      * @throws ErrorException
      */
     protected function executeRequest(
-        string   $httpMethod,
-        string   $requestUri,
-        array    $requestHeaders,
-        $body,
-        callable $responseHandler
+        string                         $httpMethod,
+        string                         $requestUri,
+        array                          $requestHeaders,
+        string|MultipartFormDataObject $body,
+        callable                       $responseHandler
     ): ?ConnectionResponse {
         if (!in_array($httpMethod, array('GET', 'DELETE', 'POST', 'PUT'))) {
             throw new UnexpectedValueException(sprintf('Http method \'%s\' is not supported', $httpMethod));
@@ -207,24 +209,25 @@ class DefaultConnection implements Connection
     }
 
     /**
-     * @return resource
+     * @return CurlHandle
      * @throws ErrorException
      */
-    protected function getCurlHandle()
+    protected function getCurlHandle(): CurlHandle
     {
-        if (!$curlHandle = curl_init()) {
+        $curlHandle = curl_init();
+        if ($curlHandle === false) {
             throw new ErrorException('Cannot initialize cUrl curlHandle');
         }
         return $curlHandle;
     }
 
     /**
-     * @param resource $multiHandle
+     * @param CurlMultiHandle $multiHandle
      *
      * @return void
      * @throws ErrorException
      */
-    private function executeCurlHandleShared($multiHandle): void
+    private function executeCurlHandleShared(CurlMultiHandle $multiHandle): void
     {
         $running = 0;
         do {
@@ -249,13 +252,13 @@ class DefaultConnection implements Connection
     }
 
     /**
-     * @param resource $curlHandle
-     * @param callable $responseHandler
+     * @param CurlHandle $curlHandle
+     * @param callable   $responseHandler
      *
      * @return ConnectionResponse|null
      * @throws Exception
      */
-    private function executeCurlHandle($curlHandle, callable $responseHandler): ?ConnectionResponse
+    private function executeCurlHandle(CurlHandle $curlHandle, callable $responseHandler): ?ConnectionResponse
     {
         $multiHandle = $this->getCurlMultiHandle();
         curl_multi_add_handle($multiHandle, $curlHandle);
@@ -295,7 +298,7 @@ class DefaultConnection implements Connection
 
             curl_multi_remove_handle($multiHandle, $curlHandle);
 
-            return $responseBuilder ? $responseBuilder->getResponse() : null;
+            return $responseBuilder?->getResponse();
         } catch (Exception $e) {
             curl_multi_remove_handle($multiHandle, $curlHandle);
 
@@ -304,7 +307,7 @@ class DefaultConnection implements Connection
     }
 
     /**
-     * @param resource                       $curlHandle
+     * @param CurlHandle                     $curlHandle
      * @param string                         $httpMethod
      * @param string                         $requestUri
      * @param string[]                       $requestHeaders
@@ -313,11 +316,11 @@ class DefaultConnection implements Connection
      * @return void
      */
     protected function setCurlOptions(
-        $curlHandle,
-        string $httpMethod,
-        string $requestUri,
-        array $requestHeaders,
-        $body
+        CurlHandle                     $curlHandle,
+        string                         $httpMethod,
+        string                         $requestUri,
+        array                          $requestHeaders,
+        string|MultipartFormDataObject $body
     ): void {
         curl_setopt($curlHandle, CURLOPT_HEADER, false);
         curl_setopt($curlHandle, CURLOPT_RETURNTRANSFER, true);
@@ -334,7 +337,8 @@ class DefaultConnection implements Connection
         if (in_array($httpMethod, array('PUT', 'POST')) && $body) {
             if (is_string($body)) {
                 curl_setopt($curlHandle, CURLOPT_POSTFIELDS, $body);
-            } elseif ($body instanceof MultipartFormDataObject) {
+            } else {
+                // MultipartFormDataObject
                 $multipart = new MultipartFormData($body->getBoundary());
                 foreach ($body->getValues() as $name => $value) {
                     $multipart->addValue($name, $value);
@@ -348,11 +352,8 @@ class DefaultConnection implements Connection
                 if ($contentLength >= 0) {
                     $requestHeaders[] = 'Content-Length: ' . $contentLength;
                 }
-                curl_setopt($curlHandle, CURLOPT_READFUNCTION, array($multipart, 'curl_read'));
+                curl_setopt($curlHandle, CURLOPT_READFUNCTION, array($multipart, 'curlRead'));
                 curl_setopt($curlHandle, CURLOPT_UPLOAD, true);
-            } else {
-                $type = is_object($body) ? get_class($body) : gettype($body);
-                throw new UnexpectedValueException('Unsupported body type: ' . $type);
             }
         }
 
@@ -373,19 +374,13 @@ class DefaultConnection implements Connection
     }
 
     /**
-     * @return resource
+     * @return CurlMultiHandle
      * @throws Exception
      */
-    private function getCurlMultiHandle()
+    private function getCurlMultiHandle(): CurlMultiHandle
     {
         if (is_null($this->multiHandle)) {
-            $multiHandle = curl_multi_init();
-            // In PHP 7 the result is not CurlHandle but resource or FALSE
-            // @phpstan-ignore identical.alwaysFalse
-            if ($multiHandle === false) {
-                throw new ErrorException('Failed to initialize cURL multi curlHandle');
-            }
-            $this->multiHandle = $multiHandle;
+            $this->multiHandle = curl_multi_init();
         }
         return $this->multiHandle;
     }

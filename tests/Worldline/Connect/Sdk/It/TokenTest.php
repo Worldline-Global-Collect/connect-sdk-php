@@ -1,6 +1,7 @@
 <?php
 namespace Worldline\Connect\Sdk\It;
 
+use PHPUnit\Framework\Attributes\Group;
 use Worldline\Connect\Sdk\ClientTestCase;
 use Worldline\Connect\Sdk\V1\Domain\Address;
 use Worldline\Connect\Sdk\V1\Domain\CardWithoutCvv;
@@ -10,16 +11,13 @@ use Worldline\Connect\Sdk\V1\Domain\TokenCard;
 use Worldline\Connect\Sdk\V1\Domain\TokenCardData;
 use Worldline\Connect\Sdk\V1\Merchant\Tokens\DeleteTokenParams;
 
-/**
- * @group integration
- *
- */
+#[Group('integration')]
 class TokenTest extends ClientTestCase
 {
     /**
      * Smoke test for token calls.
      */
-    public function test()
+    public function test(): void
     {
         $expiryDate = date('my', strtotime('+6 months'));
 

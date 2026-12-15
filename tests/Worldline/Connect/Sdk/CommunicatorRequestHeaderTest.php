@@ -1,18 +1,16 @@
 <?php
 namespace Worldline\Connect\Sdk;
 
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 use Worldline\Connect\Sdk\Communication\HttpHeaderHelper;
 use Worldline\Connect\Sdk\Communication\MetadataProvider;
 use Worldline\Connect\Sdk\Domain\ShoppingCartExtension;
 
-/**
- * @group request_header
- *
- */
+#[Group('request_header')]
 class CommunicatorRequestHeaderTest extends TestCase
 {
-    public function testV1HMAC()
+    public function testV1HMAC(): void
     {
         foreach (array('GET','POST','PUT','DELETE') as $httpMethod) {
             $requestHeaders = $this->getRequestHeaders(
@@ -35,7 +33,7 @@ class CommunicatorRequestHeaderTest extends TestCase
         }
     }
 
-    public function testV1HMACWithContentType()
+    public function testV1HMACWithContentType(): void
     {
         foreach (array('POST','PUT') as $httpMethod) {
             $requestHeaders = $this->getRequestHeaders(
@@ -59,7 +57,7 @@ class CommunicatorRequestHeaderTest extends TestCase
         }
     }
 
-    public function testAddHeaderV1HMACAddHeaders()
+    public function testAddHeaderV1HMACAddHeaders(): void
     {
         foreach (array('GET','POST','PUT','DELETE') as $httpMethod) {
             $clientMetaInfo = base64_encode('{ "test": "test" }');
@@ -89,7 +87,7 @@ class CommunicatorRequestHeaderTest extends TestCase
         }
     }
 
-    public function testAddHeaderV1HMACAddHeadersWithContentType()
+    public function testAddHeaderV1HMACAddHeadersWithContentType(): void
     {
         foreach (array('POST','PUT') as $httpMethod) {
             $clientMetaInfo = base64_encode('{ "test": "test" }');
@@ -119,14 +117,14 @@ class CommunicatorRequestHeaderTest extends TestCase
         }
     }
 
-    public function testMultiLineHeader()
+    public function testMultiLineHeader(): void
     {
         $gcsHeaderValue = " some value  \r\n \n with  some \r\n \t spaces ";
         $gcsEncodedHeaderValue = trim(preg_replace('/\r?\n[\h]*/', ' ', $gcsHeaderValue));
         $this->assertEquals('some value    with  some  spaces', $gcsEncodedHeaderValue);
     }
 
-    public function testServerMetaInfoHeaderSimple()
+    public function testServerMetaInfoHeaderSimple(): void
     {
         $requestHeaders = $this->getRequestHeaders(
             $this->getCommunicatorConfiguration(),
@@ -153,7 +151,7 @@ class CommunicatorRequestHeaderTest extends TestCase
         $this->assertObjectNotHasProperty('shoppingCartExtension', $serverMetaInfo);
     }
 
-    public function testServerMetaInfoHeaderFull()
+    public function testServerMetaInfoHeaderFull(): void
     {
         // create a new CommunicatorConfiguration to not modify the field
         $communicatorConfiguration = new CommunicatorConfiguration(
@@ -199,7 +197,7 @@ class CommunicatorRequestHeaderTest extends TestCase
         $this->assertEquals('1.0', $serverMetaInfo->shoppingCartExtension->version);
     }
 
-    public function testServerMetaInfoHeaderFullNoShoppingCartExtensionId()
+    public function testServerMetaInfoHeaderFullNoShoppingCartExtensionId(): void
     {
         // create a new CommunicatorConfiguration to not modify the field
         $communicatorConfiguration = new CommunicatorConfiguration(
@@ -253,7 +251,6 @@ class CommunicatorRequestHeaderTest extends TestCase
     ): array {
         $communicator = new Communicator($communicatorConfiguration);
         $method = new ReflectionMethod($communicator, 'getRequestHeaders');
-        $method->setAccessible(true);
         return $method->invoke($communicator, $httpMethod, $relativeUri, $contentType, $clientMetaInfo);
     }
 }

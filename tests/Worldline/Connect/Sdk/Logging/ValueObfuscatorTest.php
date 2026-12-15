@@ -1,15 +1,14 @@
 <?php
 namespace Worldline\Connect\Sdk\Logging;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group obfuscation
- */
+#[Group('obfuscation')]
 class ValueObfuscatorTest extends TestCase
 {
     /**
-     * @dataProvider valueObfuscatorProvider
      * @param string $value
      * @param int $obfuscationLength
      * @param string $valueStartObfuscated
@@ -17,6 +16,7 @@ class ValueObfuscatorTest extends TestCase
      * @param string $valueAllObfuscated
      * @param string $obfuscatedFixedLength
      */
+    #[DataProvider('valueObfuscatorProvider')]
     public function testValueObfuscators(
         string $value,
         int    $obfuscationLength,
@@ -24,7 +24,7 @@ class ValueObfuscatorTest extends TestCase
         string $valueEndObfuscated,
         string $valueAllObfuscated,
         string $obfuscatedFixedLength
-    ) {
+    ): void {
         $valueObfuscator = new ValueObfuscator();
         $this->assertEquals($valueStartObfuscated, $valueObfuscator->obfuscateAllKeepEnd($value, $obfuscationLength));
         $this->assertEquals($valueEndObfuscated, $valueObfuscator->obfuscateAllKeepStart($value, $obfuscationLength));
@@ -32,7 +32,7 @@ class ValueObfuscatorTest extends TestCase
         $this->assertEquals($obfuscatedFixedLength, $valueObfuscator->obfuscateFixedLength($obfuscationLength));
     }
 
-    public function valueObfuscatorProvider(): array
+    public static function valueObfuscatorProvider(): array
     {
         return array(
             array('', 0, '', '', '', ''),

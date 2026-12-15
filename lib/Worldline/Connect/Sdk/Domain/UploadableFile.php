@@ -37,7 +37,7 @@ class UploadableFile
      * @param string                   $contentType
      * @param int                      $contentLength
      */
-    public function __construct(string $fileName, $content, string $contentType, int $contentLength = -1)
+    public function __construct(string $fileName, mixed $content, string $contentType, int $contentLength = -1)
     {
         if (strlen(trim($fileName)) == 0) {
             throw new UnexpectedValueException("fileName is required");

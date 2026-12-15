@@ -277,12 +277,12 @@ class Communicator
      * @throws Exception
      */
     public function post(
-        ResponseClassMap $responseClassMap,
-        string           $relativeUriPath,
-        string           $clientMetaInfo = '',
-        $requestBodyObject = null,
-        ?RequestObject   $requestParameters = null,
-        ?CallContext     $callContext = null
+        ResponseClassMap                                            $responseClassMap,
+        string                                                      $relativeUriPath,
+        string                                                      $clientMetaInfo = '',
+        DataObject|MultipartDataObject|MultipartFormDataObject|null $requestBodyObject = null,
+        ?RequestObject                                              $requestParameters = null,
+        ?CallContext                                                $callContext = null
     ): ?DataObject {
         $relativeUriPathWithRequestParameters = $this->getRelativeUriPathWithRequestParameters($relativeUriPath, $requestParameters);
         if ($requestBodyObject instanceof MultipartFormDataObject) {
@@ -292,11 +292,10 @@ class Communicator
             $multipart = $requestBodyObject->toMultipartFormDataObject();
             $contentType = $multipart->getContentType();
             $requestBody = $multipart;
-        } elseif ($requestBodyObject instanceof DataObject || is_null($requestBodyObject)) {
+        } else {
+            // DataObject or null
             $contentType = static::MIME_APPLICATION_JSON;
             $requestBody = $requestBodyObject ? $requestBodyObject->toJson() : '';
-        } else {
-            throw new UnexpectedValueException('Unsupported request body');
         }
         $requestHeaders = $this->getRequestHeaders('POST', $relativeUriPathWithRequestParameters, $contentType, $clientMetaInfo, $callContext);
 
@@ -337,13 +336,13 @@ class Communicator
      * @throws Exception
      */
     public function postWithBinaryResponse(
-        callable         $bodyHandler,
-        ResponseClassMap $responseClassMap,
-        string           $relativeUriPath,
-        string           $clientMetaInfo = '',
-        $requestBodyObject = null,
-        ?RequestObject   $requestParameters = null,
-        ?CallContext     $callContext = null
+        callable                                                    $bodyHandler,
+        ResponseClassMap                                            $responseClassMap,
+        string                                                      $relativeUriPath,
+        string                                                      $clientMetaInfo = '',
+        DataObject|MultipartDataObject|MultipartFormDataObject|null $requestBodyObject = null,
+        ?RequestObject                                              $requestParameters = null,
+        ?CallContext                                                $callContext = null
     ): void {
         $relativeUriPathWithRequestParameters = $this->getRelativeUriPathWithRequestParameters($relativeUriPath, $requestParameters);
         if ($requestBodyObject instanceof MultipartFormDataObject) {
@@ -353,11 +352,10 @@ class Communicator
             $multipart = $requestBodyObject->toMultipartFormDataObject();
             $contentType = $multipart->getContentType();
             $requestBody = $multipart;
-        } elseif ($requestBodyObject instanceof DataObject || is_null($requestBodyObject)) {
+        } else {
+            // DataObject or null
             $contentType = static::MIME_APPLICATION_JSON;
             $requestBody = $requestBodyObject ? $requestBodyObject->toJson() : '';
-        } else {
-            throw new UnexpectedValueException('Unsupported request body');
         }
         $requestHeaders = $this->getRequestHeaders('POST', $relativeUriPathWithRequestParameters, $contentType, $clientMetaInfo, $callContext);
 
@@ -399,12 +397,12 @@ class Communicator
      * @throws Exception
      */
     public function put(
-        ResponseClassMap $responseClassMap,
-        string           $relativeUriPath,
-        string           $clientMetaInfo = '',
-        $requestBodyObject = null,
-        ?RequestObject   $requestParameters = null,
-        ?CallContext     $callContext = null
+        ResponseClassMap                                            $responseClassMap,
+        string                                                      $relativeUriPath,
+        string                                                      $clientMetaInfo = '',
+        DataObject|MultipartDataObject|MultipartFormDataObject|null $requestBodyObject = null,
+        ?RequestObject                                              $requestParameters = null,
+        ?CallContext                                                $callContext = null
     ): ?DataObject {
         $relativeUriPathWithRequestParameters = $this->getRelativeUriPathWithRequestParameters($relativeUriPath, $requestParameters);
         if ($requestBodyObject instanceof MultipartFormDataObject) {
@@ -414,11 +412,10 @@ class Communicator
             $multipart = $requestBodyObject->toMultipartFormDataObject();
             $contentType = $multipart->getContentType();
             $requestBody = $multipart;
-        } elseif ($requestBodyObject instanceof DataObject || is_null($requestBodyObject)) {
+        } else {
+            // DataObject or null
             $contentType = static::MIME_APPLICATION_JSON;
             $requestBody = $requestBodyObject ? $requestBodyObject->toJson() : '';
-        } else {
-            throw new UnexpectedValueException('Unsupported request body');
         }
         $requestHeaders = $this->getRequestHeaders('PUT', $relativeUriPathWithRequestParameters, $contentType, $clientMetaInfo, $callContext);
 
@@ -459,13 +456,13 @@ class Communicator
      * @throws Exception
      */
     public function putWithBinaryResponse(
-        callable         $bodyHandler,
-        ResponseClassMap $responseClassMap,
-        string           $relativeUriPath,
-        string           $clientMetaInfo = '',
-        $requestBodyObject = null,
-        ?RequestObject   $requestParameters = null,
-        ?CallContext     $callContext = null
+        callable                                                    $bodyHandler,
+        ResponseClassMap                                            $responseClassMap,
+        string                                                      $relativeUriPath,
+        string                                                      $clientMetaInfo = '',
+        DataObject|MultipartDataObject|MultipartFormDataObject|null $requestBodyObject = null,
+        ?RequestObject                                              $requestParameters = null,
+        ?CallContext                                                $callContext = null
     ): void {
         $relativeUriPathWithRequestParameters = $this->getRelativeUriPathWithRequestParameters($relativeUriPath, $requestParameters);
         if ($requestBodyObject instanceof MultipartFormDataObject) {
@@ -475,11 +472,10 @@ class Communicator
             $multipart = $requestBodyObject->toMultipartFormDataObject();
             $contentType = $multipart->getContentType();
             $requestBody = $multipart;
-        } elseif ($requestBodyObject instanceof DataObject || is_null($requestBodyObject)) {
+        } else {
+            // DataObject or null
             $contentType = static::MIME_APPLICATION_JSON;
             $requestBody = $requestBodyObject ? $requestBodyObject->toJson() : '';
-        } else {
-            throw new UnexpectedValueException('Unsupported request body');
         }
         $requestHeaders = $this->getRequestHeaders('PUT', $relativeUriPathWithRequestParameters, $contentType, $clientMetaInfo, $callContext);
 
@@ -517,11 +513,9 @@ class Communicator
      */
     protected function updateCallContext(ConnectionResponse $response, ?CallContext $callContext = null): void
     {
-        if ($callContext) {
-            $callContext->setIdempotenceRequestTimestamp(
-                $response->getHeaderValue('X-GCS-Idempotence-Request-Timestamp')
-            );
-        }
+        $callContext?->setIdempotenceRequestTimestamp(
+            $response->getHeaderValue('X-GCS-Idempotence-Request-Timestamp')
+        );
     }
 
     /**

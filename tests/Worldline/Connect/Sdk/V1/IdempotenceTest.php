@@ -1,6 +1,7 @@
 <?php
 namespace Worldline\Connect\Sdk\V1;
 
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 use Worldline\Connect\Sdk\CallContext;
 use Worldline\Connect\Sdk\Client;
@@ -12,9 +13,10 @@ use Worldline\Connect\Sdk\TestCase;
 use Worldline\Connect\Sdk\TestUtil\TestingConnection;
 use Worldline\Connect\Sdk\V1\Domain\CreatePaymentRequest;
 
+#[Group('idempotence')]
 class IdempotenceTest extends TestCase
 {
-    public function testRequestHeadersWithIdempotenceKey()
+    public function testRequestHeadersWithIdempotenceKey(): void
     {
         $callContext = new CallContext();
         $idempotenceKey = 'test';
@@ -33,7 +35,7 @@ class IdempotenceTest extends TestCase
         $this->assertNotEquals($authorizationValueWithoutIdempotence, $authorizationValueWithIdempotence);
     }
 
-    public function testGetWithCallContext()
+    public function testGetWithCallContext(): void
     {
         $callContext = new CallContext();
         $idempotenceKey = 'test';
@@ -93,7 +95,7 @@ EOD;
     }
 
 
-    public function testIdempotenceException()
+    public function testIdempotenceException(): void
     {
         $callContext = new CallContext();
         $callContext->setIdempotenceKey('test');
@@ -125,7 +127,7 @@ EOD;
         }
     }
 
-    public function testReferenceException()
+    public function testReferenceException(): void
     {
         $callContext = new CallContext();
         $callContext->setIdempotenceKey('test');
@@ -156,12 +158,11 @@ EOD;
         $this->assertInstanceOf('\Worldline\Connect\Sdk\V1\ReferenceException', $exception);
     }
 
-    private function getRequestHeaders(CallContext $context)
+    private function getRequestHeaders(CallContext $context): array
     {
         $communicatorConfiguration = $this->getCommunicatorConfiguration();
         $communicator = new Communicator($communicatorConfiguration);
         $method = new ReflectionMethod($communicator, 'getRequestHeaders');
-        $method->setAccessible(true);
         return $method->invoke($communicator, 'GET', 'https://example.com', '', '', $context);
     }
 }

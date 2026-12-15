@@ -4,6 +4,7 @@ namespace Worldline\Connect\Sdk\TestUtil;
 use Exception;
 use Worldline\Connect\Sdk\Communication\ConnectionResponse;
 use Worldline\Connect\Sdk\Communication\DefaultConnection;
+use Worldline\Connect\Sdk\Communication\MultipartFormDataObject;
 
 class TestingConnection extends DefaultConnection
 {
@@ -18,11 +19,11 @@ class TestingConnection extends DefaultConnection
     }
 
     protected function executeRequest(
-        string   $httpMethod,
-        string   $requestUri,
-        array    $requestHeaders,
-        $body,
-        callable $responseHandler
+        string                         $httpMethod,
+        string                         $requestUri,
+        array                          $requestHeaders,
+        string|MultipartFormDataObject $body,
+        callable                       $responseHandler
     ): ?ConnectionResponse {
         if (!is_null($this->exception)) {
             throw $this->exception;

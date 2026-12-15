@@ -1,15 +1,13 @@
 <?php
 namespace Worldline\Connect\Sdk\Communication;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group default_connection
- *
- */
+#[Group('default_connection')]
 class DefaultConnectionResponseTest extends TestCase
 {
-    public function testGetters()
+    public function testGetters(): void
     {
         $httpStatusCode = 123;
         $headers = array(0 => 'Foo', 'Bar' => 'Baz');
